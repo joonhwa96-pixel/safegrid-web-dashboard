@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SafeGrid Web</title>
+    <style>
+      :root {
+        --page: #07111f;
+        --emergency: #190b0b;
+        --panel: #0d1b2f;
+        --panel2: #10233d;
+        --line: #233b5f;
+        --line-soft: rgba(148, 163, 184, 0.2);
+        --text: #f8fafc;
+        --muted: #9fb0cc;
+        --dim: #64748b;
+        --blue: #3b82f6;
+        --cyan: #38bdf8;
+        --red: #ef4444;
+        --orange: #f97316;
+        --green: #10b981;
+        --black: #020617;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page);
+        color: var(--text);
+        font-family: Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body.emergency { background: var(--emergency); }
+
+      button, input, select { font: inherit; }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .shell {
+        width: min(1180px, 100%);
+        margin: 0 auto;
+        padding: 28px 18px 36px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 30px;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .btn {
+        min-height: 42px;
+        border-radius: 10px;
+        padding: 0 14px;
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        font-weight: 900;
+      }
+
+      .btn.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+
+      .btn.danger {
+        background: var(--red);
+        border-color: var(--red);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
+        gap: 16px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+      }
+
+      .status {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .metric {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--line-soft);
+        border-radius: 14px;
+        padding: 14px;
+        min-height: 88px;
+      }
+
+      .metric label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 24px;
+        font-weight: 950;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 5px;
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: 19px;
+      }
+
+      .section-head p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        border-radius: 999px;
+        padding: 0 10px;
+        border: 1px solid var(--cyan);
+        background: rgba(56, 189, 248, 0.12);
+        color: var(--cyan);
+        font-size: 12px;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
+      .pill.red {
+        border-color: var(--red);
+        background: rgba(239, 68, 68, 0.16);
+        color: var(--red);
+      }
+
+      .pill.orange {
+        border-color: var(--orange);
+        background: rgba(249, 115, 22, 0.16);
+        color: var(--orange);
+      }
+
+      .pill.green {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.16);
+        color: var(--green);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        aspect-ratio: 1;
+      }
+
+      .cell {
+        min-width: 0;
+        border-radius: 14px;
+        border: 1px solid var(--line-soft);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .cell.current {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18) inset;
+      }
+
+      .cell.fire {
+        border-color: var(--red);
+        background: rgba(239, 68, 68, 0.2);
+      }
+
+      .cell.route {
+        border-color: var(--orange);
+        background: rgba(249, 115, 22, 0.18);
+      }
+
+      .cell.safe {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.18);
+      }
+
+      .cell-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .zone {
+        font-size: 28px;
+        font-weight: 950;
+      }
+
+      .safe-badge {
+        color: var(--green);
+        border: 1px solid var(--green);
+        border-radius: 7px;
+        padding: 2px 5px;
+        font-size: 10px;
+        font-weight: 950;
+        height: fit-content;
+      }
+
+      .equip {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+
+      .led {
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(2, 6, 23, 0.68);
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 4px;
+        padding: 6px;
+        overflow: hidden;
+      }
+
+      .dot {
+        border-radius: 999px;
+        background: #475569;
+        opacity: 0.22;
+      }
+
+      .cell[data-mode="EVAC_ROUTE"] .dot { background: var(--orange); }
+      .cell[data-mode="FIRE_EXIT_DIR"] .dot,
+      .cell[data-mode="BOTH_DIR"] .dot { background: var(--red); }
+      .cell[data-mode="GREEN_BLINK"] .dot { background: var(--green); }
+
+      .cell[data-mode="EVAC_ROUTE"][data-dir="RIGHT"] .dot,
+      .cell[data-mode="FIRE_EXIT_DIR"][data-dir="RIGHT"] .dot {
+        animation: pulse 1s ease-in-out infinite alternate;
+      }
+
+      .cell[data-mode="EVAC_ROUTE"][data-dir="LEFT"] .dot,
+      .cell[data-mode="FIRE_EXIT_DIR"][data-dir="LEFT"] .dot {
+        animation: pulse 1s ease-in-out infinite alternate-reverse;
+      }
+
+      .cell[data-mode="GREEN_BLINK"] .dot {
+        animation: blink 0.85s ease-in-out infinite alternate;
+      }
+
+      .cell[data-mode="BOTH_DIR"] .dot {
+        animation: pulse 0.85s ease-in-out infinite alternate;
+      }
+
+      .dot:nth-child(1) { animation-delay: 0ms; }
+      .dot:nth-child(2) { animation-delay: 70ms; }
+      .dot:nth-child(3) { animation-delay: 140ms; }
+      .dot:nth-child(4) { animation-delay: 210ms; }
+      .dot:nth-child(5) { animation-delay: 280ms; }
+      .dot:nth-child(6) { animation-delay: 350ms; }
+      .dot:nth-child(7) { animation-delay: 420ms; }
+      .dot:nth-child(8) { animation-delay: 490ms; }
+      .dot:nth-child(9) { animation-delay: 560ms; }
+
+      @keyframes blink {
+        from { opacity: 0.18; }
+        to { opacity: 1; }
+      }
+
+      @keyframes pulse {
+        from { opacity: 0.2; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1.15); }
+      }
+
+      .mode {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 950;
+        margin-top: 6px;
+      }
+
+      .control-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .field select {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--black);
+        color: var(--text);
+        padding: 0 12px;
+        outline: none;
+      }
+
+      .route-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .route-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--line-soft);
+        border-radius: 14px;
+        padding: 12px;
+      }
+
+      .route-card.active {
+        border-color: var(--cyan);
+        background: rgba(56, 189, 248, 0.08);
+      }
+
+      .route-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 7px;
+      }
+
+      .route-top strong { font-size: 17px; }
+
+      .route-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .log {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(2, 6, 23, 0.65);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        min-height: 42px;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 560px) {
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .toolbar { justify-content: flex-start; }
+        .status { grid-template-columns: 1fr; }
+        .zone { font-size: 22px; }
+        .cell { padding: 8px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>SafeGrid Web</h1>
+          <p>브라우저 관제 및 시연 대시보드</p>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn" id="refreshBtn">새로고침</button>
+          <button class="btn danger" id="resetBtn">전체 해제</button>
+        </div>
+      </header>
+
+      <section class="status">
+        <div class="metric">
+          <label>상태</label>
+          <strong id="statusText">-</strong>
+          <span id="sourceText">source -</span>
+        </div>
+        <div class="metric">
+          <label>화재 구역</label>
+          <strong id="fireZoneText">-</strong>
+          <span id="durationText">duration -</span>
+        </div>
+        <div class="metric">
+          <label>안전 구역</label>
+          <strong id="safeZoneText">-</strong>
+          <span id="safeEquipText">안전설비 미지정</span>
+        </div>
+        <div class="metric">
+          <label>현재 위치</label>
+          <strong id="currentZoneText">A</strong>
+          <span>웹에서는 수동 선택</span>
+        </div>
+      </section>
+
+      <section class="layout">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>구역 유도등 시뮬레이션</h2>
+              <p>서버의 현재 route 응답을 기준으로 실제 조명 모드를 시각화합니다.</p>
+            </div>
+            <span class="pill" id="orderPill">A-B-C</span>
+          </div>
+
+          <div class="grid" id="grid"></div>
+        </div>
+
+        <div class="control-grid">
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>시연 제어</h2>
+                <p>웹버전은 비콘 대신 현재 위치를 수동으로 선택합니다.</p>
+              </div>
+            </div>
+
+            <div class="control-grid">
+              <div class="field">
+                <label for="currentZoneSelect">현재 위치</label>
+                <select id="currentZoneSelect">
+                  <option value="A">A 구역</option>
+                  <option value="B">B 구역</option>
+                  <option value="C">C 구역</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fireZoneSelect">관리자 화재 발령 구역</label>
+                <select id="fireZoneSelect">
+                  <option value="A">A 구역</option>
+                  <option value="B">B 구역</option>
+                  <option value="C">C 구역</option>
+                </select>
+              </div>
+
+              <button class="btn danger" id="fireBtn">선택 구역 화재 발령</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>구역별 안내</h2>
+                <p>ESP32가 받는 route 응답과 같은 기준입니다.</p>
+              </div>
+            </div>
+
+            <div class="route-list" id="routeList"></div>
+            <div class="log" id="log">대기 중</div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const SERVER_BASE = "https://fire-evac-server.onrender.com";
+
+      const state = {
+        cells: [],
+        status: null,
+        routes: {},
+        currentZone: "A",
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function cleanZone(zone) {
+        if (!zone) return "";
+        return String(zone).replace("ZONE_", "").replace("구역", "").trim().toUpperCase();
+      }
+
+      function normalizeType(value) {
+        return String(value || "NORMAL").toUpperCase() === "SAFE" ? "SAFE" : "NORMAL";
+      }
+
+      function defaultCells() {
+        return [
+          { id: "cell-0-0", row: 0, col: 0, zone: "A", label: "A 구역", equipment: "유도등 A", equipment_type: "NORMAL" },
+          { id: "cell-0-1", row: 0, col: 1, zone: "B", label: "B 구역", equipment: "유도등 B", equipment_type: "NORMAL" },
+          { id: "cell-0-2", row: 0, col: 2, zone: "C", label: "C 구역", equipment: "비상구", equipment_type: "SAFE" },
+          { id: "cell-1-0", row: 1, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+          { id: "cell-1-1", row: 1, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+          { id: "cell-1-2", row: 1, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+          { id: "cell-2-0", row: 2, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+          { id: "cell-2-1", row: 2, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+          { id: "cell-2-2", row: 2, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        ];
+      }
+
+      function normalizeCells(cells) {
+        const source = Array.isArray(cells) && cells.length ? cells : defaultCells();
+        const map = new Map();
+
+        source.forEach((cell, index) => {
+          const row = Number.isFinite(Number(cell.row)) ? Number(cell.row) : Math.floor(index / 3);
+          const col = Number.isFinite(Number(cell.col)) ? Number(cell.col) : index % 3;
+          if (row < 0 || row > 2 || col < 0 || col > 2) return;
+
+          const zone = cleanZone(cell.zone || cell.zone_id);
+
+          map.set(`${row}-${col}`, {
+            id: cell.id || `cell-${row}-${col}`,
+            row,
+            col,
+            zone: zone || null,
+            label: cell.label || (zone ? `${zone} 구역` : ""),
+            equipment: cell.equipment || "",
+            equipment_type: normalizeType(cell.equipment_type),
+          });
+        });
+
+        return defaultCells().map((fallback) => {
+          const saved = map.get(`${fallback.row}-${fallback.col}`);
+          return saved ? { ...fallback, ...saved } : fallback;
+        });
+      }
+
+      function cellAt(row, col) {
+        return state.cells.find((cell) => Number(cell.row) === row && Number(cell.col) === col);
+      }
+
+      function zoneOrder() {
+        return [...state.cells]
+          .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.col - b.col))
+          .map((cell) => cleanZone(cell.zone))
+          .filter(Boolean)
+          .filter((zone, index, arr) => arr.indexOf(zone) === index);
+      }
+
+      function modeLabel(mode) {
+        switch (mode) {
+          case "FIRE_EXIT_DIR": return "화재 대피";
+          case "BOTH_DIR": return "위험 경고";
+          case "EVAC_ROUTE": return "대피 유도";
+          case "GREEN_BLINK": return "안전 도착";
+          default: return "대기";
+        }
+      }
+
+      function modeClass(mode) {
+        if (mode === "FIRE_EXIT_DIR" || mode === "BOTH_DIR") return "fire";
+        if (mode === "EVAC_ROUTE") return "route";
+        if (mode === "GREEN_BLINK") return "safe";
+        return "";
+      }
+
+      function drawGrid() {
+        const grid = $("grid");
+        grid.innerHTML = "";
+
+        for (let row = 0; row < 3; row += 1) {
+          for (let col = 0; col < 3; col += 1) {
+            const cell = cellAt(row, col) || {};
+            const zone = cleanZone(cell.zone);
+            const route = zone ? state.routes[zone] || {} : {};
+            const mode = route.led_mode || "NORMAL";
+            const dir = route.target_dir || "NONE";
+            const isCurrent = zone && zone === state.currentZone;
+            const isSafe = normalizeType(cell.equipment_type) === "SAFE";
+
+            const el = document.createElement("article");
+            el.className = ["cell", modeClass(mode), isCurrent ? "current" : ""].filter(Boolean).join(" ");
+            el.dataset.mode = mode;
+            el.dataset.dir = dir;
+
+            el.innerHTML = `
+              <div>
+                <div class="cell-top">
+                  <div class="zone">${zone || "-"}</div>
+                  ${isSafe ? '<span class="safe-badge">SAFE</span>' : ""}
+                </div>
+                <div class="equip">${cell.equipment || (zone ? "설비 미지정" : "빈 구역")}</div>
+              </div>
+              <div>
+                <div class="led">
+                  ${Array.from({ length: 9 }).map(() => '<span class="dot"></span>').join("")}
+                </div>
+                <div class="mode">${modeLabel(mode)} · ${dir}</div>
+              </div>
+            `;
+
+            grid.appendChild(el);
+          }
+        }
+      }
+
+      function drawRoutes() {
+        const list = $("routeList");
+        list.innerHTML = "";
+
+        zoneOrder().forEach((zone) => {
+          const route = state.routes[zone] || {};
+          const card = document.createElement("article");
+          card.className = `route-card ${zone === state.currentZone ? "active" : ""}`;
+
+          const tone =
+            route.led_mode === "GREEN_BLINK"
+              ? "green"
+              : route.led_mode === "EVAC_ROUTE"
+                ? "orange"
+                : route.led_mode === "FIRE_EXIT_DIR" || route.led_mode === "BOTH_DIR"
+                  ? "red"
+                  : "";
+
+          card.innerHTML = `
+            <div class="route-top">
+              <strong>${zone} 구역</strong>
+              <span class="pill ${tone}">${modeLabel(route.led_mode || "NORMAL")}</span>
+            </div>
+            <p>방향: ${route.target_dir || "NONE"}</p>
+            <p>${route.message || "정상 대기 상태입니다."}</p>
+          `;
+
+          list.appendChild(card);
+        });
+      }
+
+      function updateStatusView() {
+        const status = state.status || {};
+        const isEmergency = status.status === "EMERGENCY" || status.fire === true;
+
+        document.body.classList.toggle("emergency", isEmergency);
+
+        $("statusText").textContent = isEmergency ? "EMERGENCY" : "NORMAL";
+        $("statusText").style.color = isEmergency ? "var(--red)" : "var(--green)";
+        $("sourceText").textContent = `source ${status.source || "-"}`;
+        $("fireZoneText").textContent = cleanZone(status.fire_zone) || "-";
+        $("durationText").textContent = `duration ${status.fire_duration_sec || 0}s`;
+        $("safeZoneText").textContent = cleanZone(status.safe_zone) || "-";
+        $("safeEquipText").textContent = status.safe_zone_equipment || "안전설비 미지정";
+        $("currentZoneText").textContent = state.currentZone || "-";
+        $("orderPill").textContent = zoneOrder().join("-");
+      }
+
+      async function api(path, options) {
+        const response = await fetch(`${SERVER_BASE}${path}`, options);
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        return response.json();
+      }
+
+      async function loadLayout() {
+        const data = await api(`/api/grid/layout?ts=${Date.now()}`);
+        state.cells = normalizeCells(data.cells || data.layout);
+      }
+
+      async function loadStatus() {
+        state.status = await api(`/api/status?ts=${Date.now()}`);
+      }
+
+      async function loadRoutes() {
+        const zones = zoneOrder();
+        const results = await Promise.all(
+          zones.map((zone) =>
+            api(`/api/guest/route?building=west01&floor=1&zone=${zone}&ts=${Date.now()}`)
+              .then((route) => [zone, route])
+              .catch((error) => [zone, { error: String(error), led_mode: "NORMAL", target_dir: "NONE" }])
+          )
+        );
+
+        state.routes = Object.fromEntries(results);
+      }
+
+      async function refreshAll() {
+        try {
+          $("log").textContent = "서버 동기화 중...";
+          await loadLayout();
+          await loadStatus();
+          await loadRoutes();
+          updateStatusView();
+          drawGrid();
+          drawRoutes();
+          $("log").textContent = `마지막 동기화: ${new Date().toLocaleTimeString()}`;
+        } catch (error) {
+          $("log").textContent = `오류: ${error.message || error}`;
+        }
+      }
+
+      async function triggerFire() {
+        const zone = $("fireZoneSelect").value;
+        $("fireBtn").disabled = true;
+
+        try {
+          await api("/api/admin/fire", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ zone, fire: true }),
+          });
+          await refreshAll();
+        } catch (error) {
+          $("log").textContent = `화재 발령 실패: ${error.message || error}`;
+        } finally {
+          $("fireBtn").disabled = false;
+        }
+      }
+
+      async function resetFire() {
+        $("resetBtn").disabled = true;
+
+        try {
+          await api("/api/fire/reset-all", { method: "POST" });
+          await refreshAll();
+        } catch (error) {
+          $("log").textContent = `전체 해제 실패: ${error.message || error}`;
+        } finally {
+          $("resetBtn").disabled = false;
+        }
+      }
+
+      $("refreshBtn").addEventListener("click", refreshAll);
+      $("fireBtn").addEventListener("click", triggerFire);
+      $("resetBtn").addEventListener("click", resetFire);
+      $("currentZoneSelect").addEventListener("change", (event) => {
+        state.currentZone = event.target.value;
+        updateStatusView();
+        drawGrid();
+        drawRoutes();
+      });
+
+      refreshAll();
+      setInterval(refreshAll, 2500);
+    </script>
+  </body>
+</html>
