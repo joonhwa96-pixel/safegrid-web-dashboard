@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SafeGrid Web</title>
+    <title>SafeGrid Web App</title>
     <style>
       :root {
         --page: #07111f;
-        --emergency: #190b0b;
+        --page-emergency: #190b0b;
         --panel: #0d1b2f;
         --panel2: #10233d;
         --line: #233b5f;
@@ -36,46 +36,101 @@
       }
 
       body.emergency {
-        background: var(--emergency);
+        background: var(--page-emergency);
       }
 
       button,
+      input,
       select {
         font: inherit;
       }
 
       button {
-        border: 0;
         cursor: pointer;
+        border: 0;
+      }
+
+      .screen {
+        min-height: 100vh;
       }
 
       .shell {
-        width: min(1180px, 100%);
+        width: min(1120px, 100%);
         margin: 0 auto;
         padding: 28px 18px 36px;
+      }
+
+      .home {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .home-card {
+        width: min(440px, 100%);
+        text-align: center;
+      }
+
+      .brand-mark {
+        width: 76px;
+        height: 76px;
+        border-radius: 20px;
+        background: var(--blue);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 18px;
+        color: white;
+        font-size: 24px;
+        font-weight: 950;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      .home h1 {
+        margin-bottom: 8px;
+        font-size: 38px;
+        font-weight: 950;
+      }
+
+      .home p {
+        color: var(--muted);
+        font-weight: 700;
+        margin-bottom: 28px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
       }
 
       .topbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 18px;
+        gap: 14px;
+        margin-bottom: 16px;
       }
 
-      .brand h1 {
+      .app-title {
         margin: 0;
-        font-size: 30px;
+        font-size: 26px;
         font-weight: 950;
       }
 
-      .brand p {
-        margin: 4px 0 0;
+      .app-sub {
         color: var(--muted);
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 800;
+        margin: 3px 0 0;
       }
 
-      .toolbar {
+      .top-actions {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
@@ -83,13 +138,18 @@
       }
 
       .btn {
-        min-height: 42px;
-        border-radius: 10px;
-        padding: 0 14px;
+        min-height: 44px;
+        border-radius: 12px;
+        padding: 0 15px;
         background: var(--panel2);
         color: var(--text);
         border: 1px solid var(--line);
         font-weight: 900;
+      }
+
+      .btn.primary {
+        background: var(--blue);
+        border-color: var(--blue);
       }
 
       .btn.danger {
@@ -97,52 +157,29 @@
         border-color: var(--red);
       }
 
+      .btn.ghost {
+        background: rgba(15, 23, 42, 0.7);
+        border-color: var(--line-soft);
+      }
+
+      .btn.full {
+        width: 100%;
+      }
+
       .btn:disabled {
         opacity: 0.45;
         cursor: default;
       }
 
-      .status {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 16px;
-      }
-
-      .metric {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--line-soft);
-        border-radius: 14px;
-        padding: 14px;
-        min-height: 88px;
-      }
-
-      .metric label {
-        display: block;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 900;
-        margin-bottom: 8px;
-      }
-
-      .metric strong {
-        display: block;
-        font-size: 24px;
-        font-weight: 950;
-      }
-
-      .metric span {
-        display: block;
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
-        margin-top: 5px;
-      }
-
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
-        gap: 16px;
+      .input {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--black);
+        color: var(--text);
+        padding: 0 14px;
+        outline: none;
       }
 
       .panel {
@@ -152,24 +189,66 @@
         padding: 16px;
       }
 
-      .section-head {
+      .panel-title {
+        font-size: 18px;
+        font-weight: 950;
+        margin-bottom: 4px;
+      }
+
+      .panel-sub {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 0;
+      }
+
+      .status-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .status-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 950;
+      }
+
+      .status-value {
+        font-size: 25px;
+        font-weight: 950;
+        margin-top: 4px;
+      }
+
+      .status-right {
+        text-align: right;
+        display: grid;
+        gap: 4px;
+      }
+
+      .status-mini {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+        gap: 14px;
+      }
+
+      .panel-head {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 12px;
         margin-bottom: 12px;
-      }
-
-      .section-head h2 {
-        margin: 0;
-        font-size: 19px;
-      }
-
-      .section-head p {
-        margin: 3px 0 0;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 700;
       }
 
       .pill {
@@ -182,7 +261,7 @@
         background: rgba(56, 189, 248, 0.12);
         color: var(--cyan);
         font-size: 12px;
-        font-weight: 900;
+        font-weight: 950;
         white-space: nowrap;
       }
 
@@ -204,14 +283,33 @@
         color: var(--green);
       }
 
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-        aspect-ratio: 1;
+      .legend-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 12px 0;
       }
 
-      .cell {
+      .legend {
+        font-size: 12px;
+        font-weight: 950;
+      }
+
+      .grid-board {
+        width: 100%;
+        aspect-ratio: 1;
+        display: grid;
+        grid-template-rows: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .grid-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .zone-cell {
         min-width: 0;
         border-radius: 14px;
         border: 1px solid var(--line-soft);
@@ -222,34 +320,43 @@
         justify-content: space-between;
       }
 
-      .cell.current {
-        border-color: var(--cyan);
-        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18) inset;
+      .zone-cell.admin {
+        background: var(--panel2);
       }
 
-      .cell.fire {
+      .zone-cell.selected {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) inset;
+      }
+
+      .zone-cell.current {
+        border-color: var(--cyan);
+      }
+
+      .zone-cell.fire {
         border-color: var(--red);
         background: rgba(239, 68, 68, 0.2);
       }
 
-      .cell.route {
+      .zone-cell.route {
         border-color: var(--orange);
         background: rgba(249, 115, 22, 0.18);
       }
 
-      .cell.safe {
+      .zone-cell.safe {
         border-color: var(--green);
         background: rgba(16, 185, 129, 0.18);
       }
 
-      .cell-top {
+      .zone-top {
         display: flex;
         justify-content: space-between;
+        align-items: flex-start;
         gap: 8px;
       }
 
-      .zone {
-        font-size: 28px;
+      .zone-title {
+        font-size: 24px;
         font-weight: 950;
       }
 
@@ -260,14 +367,34 @@
         padding: 2px 5px;
         font-size: 10px;
         font-weight: 950;
-        height: fit-content;
       }
 
-      .equip {
+      .current-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--cyan);
+        margin-top: 4px;
+      }
+
+      .badge-line {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .zone-equip {
         color: var(--muted);
         font-size: 12px;
         font-weight: 800;
         overflow-wrap: anywhere;
+      }
+
+      .empty-text {
+        color: var(--dim);
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
       }
 
       .led {
@@ -279,6 +406,7 @@
         gap: 4px;
         padding: 6px;
         overflow: hidden;
+        margin-top: 8px;
       }
 
       .dot {
@@ -287,29 +415,29 @@
         opacity: 0.22;
       }
 
-      .cell[data-mode="EVAC_ROUTE"] .dot {
+      .zone-cell[data-mode="EVAC_ROUTE"] .dot {
         background: var(--orange);
       }
 
-      .cell[data-mode="FIRE_EXIT_DIR"] .dot,
-      .cell[data-mode="BOTH_DIR"] .dot {
+      .zone-cell[data-mode="FIRE_EXIT_DIR"] .dot,
+      .zone-cell[data-mode="BOTH_DIR"] .dot {
         background: var(--red);
       }
 
-      .cell[data-mode="GREEN_BLINK"] .dot {
+      .zone-cell[data-mode="GREEN_BLINK"] .dot {
         background: var(--green);
       }
 
-      .cell[data-mode="EVAC_ROUTE"] .dot,
-      .cell[data-mode="FIRE_EXIT_DIR"] .dot {
+      .zone-cell[data-mode="EVAC_ROUTE"] .dot,
+      .zone-cell[data-mode="FIRE_EXIT_DIR"] .dot {
         animation: chase 1s ease-in-out infinite alternate;
       }
 
-      .cell[data-mode="GREEN_BLINK"] .dot {
+      .zone-cell[data-mode="GREEN_BLINK"] .dot {
         animation: blink 0.85s ease-in-out infinite alternate;
       }
 
-      .cell[data-mode="BOTH_DIR"] .dot {
+      .zone-cell[data-mode="BOTH_DIR"] .dot {
         animation: pulse 0.85s ease-in-out infinite alternate;
       }
 
@@ -323,15 +451,15 @@
       .dot:nth-child(8) { animation-delay: 490ms; }
       .dot:nth-child(9) { animation-delay: 560ms; }
 
-      .cell[data-dir="LEFT"] .dot:nth-child(1) { animation-delay: 560ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(2) { animation-delay: 490ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(3) { animation-delay: 420ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(4) { animation-delay: 350ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(5) { animation-delay: 280ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(6) { animation-delay: 210ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(7) { animation-delay: 140ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(8) { animation-delay: 70ms; }
-      .cell[data-dir="LEFT"] .dot:nth-child(9) { animation-delay: 0ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(1) { animation-delay: 560ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(2) { animation-delay: 490ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(3) { animation-delay: 420ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(4) { animation-delay: 350ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(5) { animation-delay: 280ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(6) { animation-delay: 210ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(7) { animation-delay: 140ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(8) { animation-delay: 70ms; }
+      .zone-cell[data-dir="LEFT"] .dot:nth-child(9) { animation-delay: 0ms; }
 
       @keyframes blink {
         from { opacity: 0.18; }
@@ -348,30 +476,26 @@
         to { opacity: 1; transform: scale(1.15); }
       }
 
-      .mode {
+      .mode-line {
         color: var(--muted);
         font-size: 11px;
         font-weight: 950;
         margin-top: 6px;
       }
 
-      .control-grid {
+      .select-row {
         display: grid;
-        gap: 12px;
+        gap: 8px;
       }
 
-      .field {
-        display: grid;
-        gap: 7px;
-      }
-
-      .field label {
+      .select-row label,
+      .field-label {
         color: var(--muted);
         font-size: 12px;
-        font-weight: 900;
+        font-weight: 950;
       }
 
-      .field select {
+      select {
         width: 100%;
         min-height: 44px;
         border-radius: 12px;
@@ -382,84 +506,130 @@
         outline: none;
       }
 
-      .route-list {
+      .guide-card {
+        border: 1.5px solid var(--green);
+        background: rgba(16, 185, 129, 0.11);
+      }
+
+      .guide-title {
+        text-align: center;
+        font-size: 18px;
+        font-weight: 950;
+        margin-bottom: 12px;
+      }
+
+      .guide-led {
+        background: rgba(2, 6, 23, 0.45);
+        border: 1px solid var(--line-soft);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+
+      .guide-led-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      .guide-message {
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.55;
+        font-weight: 850;
+        text-align: center;
+        margin: 0;
+      }
+
+      .type-selector {
         display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
 
-      .route-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--line-soft);
-        border-radius: 14px;
-        padding: 12px;
-      }
-
-      .route-card.active {
-        border-color: var(--cyan);
-        background: rgba(56, 189, 248, 0.08);
-      }
-
-      .route-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 7px;
-      }
-
-      .route-top strong {
-        font-size: 17px;
-      }
-
-      .route-card p {
-        margin: 0;
+      .type-option {
+        border: 1px solid var(--line);
+        background: var(--black);
+        border-radius: 12px;
+        padding: 13px;
         color: var(--muted);
-        line-height: 1.45;
-        font-size: 13px;
-        font-weight: 700;
+        font-weight: 950;
+      }
+
+      .type-option.selected {
+        border-color: var(--cyan);
+        color: var(--cyan);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .type-option.safe-selected {
+        border-color: var(--green);
+        color: var(--green);
+        background: rgba(16, 185, 129, 0.18);
+      }
+
+      .control-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .control-row .btn {
+        flex: 1;
+        min-width: 120px;
       }
 
       .log {
-        margin-top: 12px;
-        padding: 12px;
         border-radius: 14px;
         background: rgba(2, 6, 23, 0.65);
         color: var(--muted);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 750;
+        padding: 12px;
         min-height: 42px;
-        white-space: pre-wrap;
+      }
+
+      .hidden {
+        display: none !important;
       }
 
       @media (max-width: 860px) {
-        .layout {
+        .content-grid {
           grid-template-columns: 1fr;
         }
 
-        .status {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (max-width: 560px) {
         .topbar {
           align-items: flex-start;
           flex-direction: column;
         }
 
-        .toolbar {
+        .top-actions {
           justify-content: flex-start;
         }
+      }
 
-        .status {
-          grid-template-columns: 1fr;
+      @media (max-width: 560px) {
+        .shell {
+          padding: 20px 12px 28px;
         }
 
-        .zone {
-          font-size: 22px;
+        .status-panel {
+          flex-direction: column;
+          align-items: stretch;
         }
 
-        .cell {
+        .status-right {
+          text-align: left;
+        }
+
+        .zone-title {
+          font-size: 20px;
+        }
+
+        .zone-cell {
           padding: 8px;
         }
       }
@@ -467,113 +637,40 @@
   </head>
 
   <body>
-    <main class="shell">
-      <header class="topbar">
-        <div class="brand">
-          <h1>SafeGrid Web</h1>
-          <p>브라우저 관제 및 시연 대시보드</p>
-        </div>
-
-        <div class="toolbar">
-          <button class="btn" id="refreshBtn">새로고침</button>
-          <button class="btn danger" id="resetBtn">전체 해제</button>
-        </div>
-      </header>
-
-      <section class="status">
-        <div class="metric">
-          <label>상태</label>
-          <strong id="statusText">-</strong>
-          <span id="sourceText">source -</span>
-        </div>
-        <div class="metric">
-          <label>화재 구역</label>
-          <strong id="fireZoneText">-</strong>
-          <span id="durationText">duration -</span>
-        </div>
-        <div class="metric">
-          <label>안전 구역</label>
-          <strong id="safeZoneText">-</strong>
-          <span id="safeEquipText">안전설비 미지정</span>
-        </div>
-        <div class="metric">
-          <label>현재 위치</label>
-          <strong id="currentZoneText">A</strong>
-          <span>웹에서는 수동 선택</span>
-        </div>
-      </section>
-
-      <section class="layout">
-        <div class="panel">
-          <div class="section-head">
-            <div>
-              <h2>구역 유도등 시뮬레이션</h2>
-              <p>서버 route 응답을 기준으로 실제 조명 모드를 시각화합니다.</p>
-            </div>
-            <span class="pill" id="orderPill">A-B-C</span>
-          </div>
-
-          <div class="grid" id="grid"></div>
-        </div>
-
-        <div class="control-grid">
-          <section class="panel">
-            <div class="section-head">
-              <div>
-                <h2>시연 제어</h2>
-                <p>웹버전은 비콘 대신 현재 위치를 수동으로 선택합니다.</p>
-              </div>
-            </div>
-
-            <div class="control-grid">
-              <div class="field">
-                <label for="currentZoneSelect">현재 위치</label>
-                <select id="currentZoneSelect">
-                  <option value="A">A 구역</option>
-                  <option value="B">B 구역</option>
-                  <option value="C">C 구역</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="fireZoneSelect">관리자 화재 발령 구역</label>
-                <select id="fireZoneSelect">
-                  <option value="A">A 구역</option>
-                  <option value="B">B 구역</option>
-                  <option value="C">C 구역</option>
-                </select>
-              </div>
-
-              <button class="btn danger" id="fireBtn">선택 구역 화재 발령</button>
-            </div>
-          </section>
-
-          <section class="panel">
-            <div class="section-head">
-              <div>
-                <h2>구역별 안내</h2>
-                <p>ESP32가 받는 route 응답과 같은 기준입니다.</p>
-              </div>
-            </div>
-
-            <div class="route-list" id="routeList"></div>
-            <div class="log" id="log">대기 중</div>
-          </section>
-        </div>
-      </section>
-    </main>
+    <main id="app"></main>
 
     <script>
       const SERVER_BASE = "https://fire-evac-server.onrender.com";
 
+      const DEFAULT_GRID_CELLS = [
+        { id: "cell-0-0", row: 0, col: 0, zone: "A", label: "A 구역", equipment: "유도등 A", equipment_type: "NORMAL" },
+        { id: "cell-0-1", row: 0, col: 1, zone: "B", label: "B 구역", equipment: "유도등 B", equipment_type: "NORMAL" },
+        { id: "cell-0-2", row: 0, col: 2, zone: "C", label: "C 구역", equipment: "비상구", equipment_type: "SAFE" },
+        { id: "cell-1-0", row: 1, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        { id: "cell-1-1", row: 1, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        { id: "cell-1-2", row: 1, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        { id: "cell-2-0", row: 2, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        { id: "cell-2-1", row: 2, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+        { id: "cell-2-2", row: 2, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
+      ];
+
       const state = {
-        cells: [],
+        screen: "home",
+        userMode: null,
+        userLabel: "방문자",
+        currentZone: "A",
+        gridCells: DEFAULT_GRID_CELLS,
         status: null,
         routes: {},
-        currentZone: "A",
+        selectedIndex: null,
+        editZone: "",
+        editEquipment: "",
+        editType: "NORMAL",
+        busy: false,
+        log: "대기 중",
       };
 
-      const $ = (id) => document.getElementById(id);
+      const app = document.getElementById("app");
 
       function cleanZone(zone) {
         if (!zone) return "";
@@ -584,59 +681,97 @@
         return String(value || "NORMAL").toUpperCase() === "SAFE" ? "SAFE" : "NORMAL";
       }
 
-      function defaultCells() {
-        return [
-          { id: "cell-0-0", row: 0, col: 0, zone: "A", label: "A 구역", equipment: "유도등 A", equipment_type: "NORMAL" },
-          { id: "cell-0-1", row: 0, col: 1, zone: "B", label: "B 구역", equipment: "유도등 B", equipment_type: "NORMAL" },
-          { id: "cell-0-2", row: 0, col: 2, zone: "C", label: "C 구역", equipment: "비상구", equipment_type: "SAFE" },
-          { id: "cell-1-0", row: 1, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-          { id: "cell-1-1", row: 1, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-          { id: "cell-1-2", row: 1, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-          { id: "cell-2-0", row: 2, col: 0, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-          { id: "cell-2-1", row: 2, col: 1, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-          { id: "cell-2-2", row: 2, col: 2, zone: null, label: "", equipment: "", equipment_type: "NORMAL" },
-        ];
+      function normalizeCell(cell, index = 0) {
+        const row = Number.isFinite(Number(cell?.row)) ? Number(cell.row) : Math.floor(index / 3);
+        const col = Number.isFinite(Number(cell?.col)) ? Number(cell.col) : index % 3;
+        const zone = cleanZone(cell?.zone || cell?.zone_id);
+
+        return {
+          id: cell?.id || `cell-${row}-${col}`,
+          row,
+          col,
+          zone: zone || null,
+          label: cell?.label || (zone ? `${zone} 구역` : ""),
+          equipment: cell?.equipment || "",
+          equipment_type: normalizeType(cell?.equipment_type),
+        };
       }
 
       function normalizeCells(cells) {
-        const source = Array.isArray(cells) && cells.length ? cells : defaultCells();
-        const map = new Map();
+        const source = Array.isArray(cells) && cells.length ? cells : DEFAULT_GRID_CELLS;
+        const byPosition = new Map();
 
         source.forEach((cell, index) => {
-          const row = Number.isFinite(Number(cell.row)) ? Number(cell.row) : Math.floor(index / 3);
-          const col = Number.isFinite(Number(cell.col)) ? Number(cell.col) : index % 3;
-
-          if (row < 0 || row > 2 || col < 0 || col > 2) return;
-
-          const zone = cleanZone(cell.zone || cell.zone_id);
-
-          map.set(`${row}-${col}`, {
-            id: cell.id || `cell-${row}-${col}`,
-            row,
-            col,
-            zone: zone || null,
-            label: cell.label || (zone ? `${zone} 구역` : ""),
-            equipment: cell.equipment || "",
-            equipment_type: normalizeType(cell.equipment_type),
-          });
+          const normalized = normalizeCell(cell, index);
+          if (normalized.row < 0 || normalized.row > 2 || normalized.col < 0 || normalized.col > 2) return;
+          byPosition.set(`${normalized.row}-${normalized.col}`, normalized);
         });
 
-        return defaultCells().map((fallback) => {
-          const saved = map.get(`${fallback.row}-${fallback.col}`);
-          return saved ? { ...fallback, ...saved } : fallback;
+        return DEFAULT_GRID_CELLS.map((fallback) => {
+          const saved = byPosition.get(`${fallback.row}-${fallback.col}`);
+          return saved ? { ...fallback, ...saved } : { ...fallback };
         });
       }
 
       function cellAt(row, col) {
-        return state.cells.find((cell) => Number(cell.row) === row && Number(cell.col) === col);
+        return state.gridCells.find((cell) => Number(cell.row) === row && Number(cell.col) === col);
       }
 
       function zoneOrder() {
-        return [...state.cells]
+        return [...state.gridCells]
           .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.col - b.col))
           .map((cell) => cleanZone(cell.zone))
           .filter(Boolean)
           .filter((zone, index, arr) => arr.indexOf(zone) === index);
+      }
+
+      function getSafeMeta() {
+        const safeCell = [...state.gridCells]
+          .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.col - b.col))
+          .find((cell) => cleanZone(cell.zone) && normalizeType(cell.equipment_type) === "SAFE");
+
+        if (safeCell) {
+          return {
+            safeZone: cleanZone(safeCell.zone),
+            safeEquipment: safeCell.equipment || "안전설비",
+          };
+        }
+
+        return {
+          safeZone: cleanZone(state.status?.safe_zone),
+          safeEquipment: state.status?.safe_zone_equipment || "",
+        };
+      }
+
+      function isEmergency() {
+        return state.status?.fire === true || state.status?.status === "EMERGENCY";
+      }
+
+      function nearestFireZone() {
+        return cleanZone(state.status?.fire_zone);
+      }
+
+      function getDirection(from, to) {
+        const order = zoneOrder();
+        const fromIdx = order.indexOf(cleanZone(from));
+        const toIdx = order.indexOf(cleanZone(to));
+
+        if (fromIdx < 0 || toIdx < 0) return "NONE";
+        if (fromIdx < toIdx) return "RIGHT";
+        if (fromIdx > toIdx) return "LEFT";
+        return "NONE";
+      }
+
+      function localRouteForZone(zone) {
+        const route = state.routes[zone];
+        if (route) return route;
+
+        return {
+          led_mode: "NORMAL",
+          target_dir: "NONE",
+          status: isEmergency() ? "EMERGENCY" : "NORMAL",
+          message: "서버 경로 응답을 기다리는 중입니다.",
+        };
       }
 
       function modeLabel(mode) {
@@ -649,99 +784,347 @@
         }
       }
 
-      function modeClass(mode) {
-        if (mode === "FIRE_EXIT_DIR" || mode === "BOTH_DIR") return "fire";
-        if (mode === "EVAC_ROUTE") return "route";
-        if (mode === "GREEN_BLINK") return "safe";
+      function modeTone(mode) {
+        if (mode === "GREEN_BLINK") return "green";
+        if (mode === "EVAC_ROUTE") return "orange";
+        if (mode === "FIRE_EXIT_DIR" || mode === "BOTH_DIR") return "red";
         return "";
       }
 
-      function drawGrid() {
-        const grid = $("grid");
-        grid.innerHTML = "";
+      function modeClass(mode) {
+        if (mode === "GREEN_BLINK") return "safe";
+        if (mode === "EVAC_ROUTE") return "route";
+        if (mode === "FIRE_EXIT_DIR" || mode === "BOTH_DIR") return "fire";
+        return "";
+      }
+
+      function guideTitle(mode, zone) {
+        if (mode === "FIRE_EXIT_DIR" || mode === "BOTH_DIR") return `${zone} 구역 위험`;
+        if (mode === "EVAC_ROUTE") return `${zone} 구역 대피 유도`;
+        if (mode === "GREEN_BLINK") return `${zone} 구역 안전 도착`;
+        return "대피 안내 대기";
+      }
+
+      function guideMessage(mode, direction) {
+        const { safeZone, safeEquipment } = getSafeMeta();
+        const safeName = safeEquipment || (safeZone ? `${safeZone} 안전구역` : "지정된 안전구역");
+
+        if (!safeZone) return "안전설비가 아직 지정되지 않았습니다. 관리자 설정에서 안전설비를 선택하세요.";
+        if (mode === "FIRE_EXIT_DIR") return `현재 위치가 화재 발생 구역입니다. 빨간 유도등이 ${direction === "LEFT" ? "왼쪽" : "오른쪽"}으로 흐르는 방향을 따라 즉시 대피하세요.`;
+        if (mode === "BOTH_DIR") return "현재 위치가 위험 중심 구역입니다. 빨간 경고 유도등을 확인하고 가까운 안전 방향으로 즉시 벗어나세요.";
+        if (mode === "EVAC_ROUTE") return `주황색 유도등이 ${direction === "LEFT" ? "왼쪽" : "오른쪽"} 방향으로 이동 중입니다. 유도등의 방향을 따라 ${safeName}으로 이동하세요.`;
+        if (mode === "GREEN_BLINK") return `${safeName}에 도착했습니다. 초록색 유도등 구역에서 현장 안내를 따라 대기하세요.`;
+        return "비상 상황 발생 시 구역 유도등의 색상과 흐름 방향을 확인하세요.";
+      }
+
+      function ledDots() {
+        return Array.from({ length: 9 }).map(() => '<span class="dot"></span>').join("");
+      }
+
+      function renderZoneCell(cell, admin = false, index = -1) {
+        const zone = cleanZone(cell.zone);
+        const route = zone ? localRouteForZone(zone) : {};
+        const mode = route.led_mode || "NORMAL";
+        const dir = route.target_dir || "NONE";
+        const current = zone && zone === state.currentZone;
+        const safeType = normalizeType(cell.equipment_type) === "SAFE";
+        const selected = admin && state.selectedIndex === index;
+
+        return `
+          <button
+            class="zone-cell ${admin ? "admin" : ""} ${selected ? "selected" : ""} ${current ? "current" : ""} ${modeClass(mode)}"
+            data-mode="${mode}"
+            data-dir="${dir}"
+            ${admin ? `onclick="selectCell(${index})"` : ""}
+          >
+            <div>
+              <div class="zone-top">
+                <div class="zone-title">${zone || "-"}</div>
+                <div class="badge-line">
+                  ${safeType ? '<span class="safe-badge">SAFE</span>' : ""}
+                  ${current ? '<span class="current-dot"></span>' : ""}
+                </div>
+              </div>
+              <div class="zone-equip">${cell.equipment || (zone ? "설비 미지정" : "빈 구역")}</div>
+            </div>
+            ${
+              zone
+                ? `<div>
+                    <div class="led">${ledDots()}</div>
+                    <div class="mode-line">${modeLabel(mode)} · ${dir}</div>
+                  </div>`
+                : '<div class="empty-text">배치 가능</div>'
+            }
+          </button>
+        `;
+      }
+
+      function renderGrid(admin = false) {
+        let html = '<div class="grid-board">';
 
         for (let row = 0; row < 3; row += 1) {
+          html += '<div class="grid-row">';
+
           for (let col = 0; col < 3; col += 1) {
             const cell = cellAt(row, col) || {};
-            const zone = cleanZone(cell.zone);
-            const route = zone ? state.routes[zone] || {} : {};
-            const mode = route.led_mode || "NORMAL";
-            const dir = route.target_dir || "NONE";
-            const isCurrent = zone && zone === state.currentZone;
-            const isSafe = normalizeType(cell.equipment_type) === "SAFE";
-
-            const el = document.createElement("article");
-            el.className = ["cell", modeClass(mode), isCurrent ? "current" : ""].filter(Boolean).join(" ");
-            el.dataset.mode = mode;
-            el.dataset.dir = dir;
-
-            el.innerHTML = `
-              <div>
-                <div class="cell-top">
-                  <div class="zone">${zone || "-"}</div>
-                  ${isSafe ? '<span class="safe-badge">SAFE</span>' : ""}
-                </div>
-                <div class="equip">${cell.equipment || (zone ? "설비 미지정" : "빈 구역")}</div>
-              </div>
-              <div>
-                <div class="led">
-                  ${Array.from({ length: 9 }).map(() => '<span class="dot"></span>').join("")}
-                </div>
-                <div class="mode">${modeLabel(mode)} · ${dir}</div>
-              </div>
-            `;
-
-            grid.appendChild(el);
+            const index = state.gridCells.findIndex((item) => Number(item.row) === row && Number(item.col) === col);
+            html += renderZoneCell(cell, admin, index);
           }
+
+          html += '</div>';
         }
+
+        html += '</div>';
+        return html;
       }
 
-      function drawRoutes() {
-        const list = $("routeList");
-        list.innerHTML = "";
+      function renderStatusPanel() {
+        const emergency = isEmergency();
+        const { safeZone, safeEquipment } = getSafeMeta();
 
-        zoneOrder().forEach((zone) => {
-          const route = state.routes[zone] || {};
-          const card = document.createElement("article");
-          card.className = `route-card ${zone === state.currentZone ? "active" : ""}`;
-
-          const tone =
-            route.led_mode === "GREEN_BLINK"
-              ? "green"
-              : route.led_mode === "EVAC_ROUTE"
-                ? "orange"
-                : route.led_mode === "FIRE_EXIT_DIR" || route.led_mode === "BOTH_DIR"
-                  ? "red"
-                  : "";
-
-          card.innerHTML = `
-            <div class="route-top">
-              <strong>${zone} 구역</strong>
-              <span class="pill ${tone}">${modeLabel(route.led_mode || "NORMAL")}</span>
+        return `
+          <section class="status-panel">
+            <div>
+              <div class="status-label">SYSTEM STATUS</div>
+              <div class="status-value" style="color:${emergency ? "var(--red)" : "var(--green)"}">
+                ${emergency ? "EMERGENCY" : "NORMAL"}
+              </div>
             </div>
-            <p>방향: ${route.target_dir || "NONE"}</p>
-            <p>${route.message || "정상 대기 상태입니다."}</p>
-          `;
-
-          list.appendChild(card);
-        });
+            <div class="status-right">
+              <div class="status-mini">현재 ${state.currentZone || "미확인"} 구역</div>
+              <div class="status-mini">화재 ${nearestFireZone() || "-"}</div>
+              <div class="status-mini">안전 ${safeZone || "미지정"} ${safeEquipment ? `· ${safeEquipment}` : ""}</div>
+            </div>
+          </section>
+        `;
       }
 
-      function updateStatusView() {
-        const status = state.status || {};
-        const isEmergency = status.status === "EMERGENCY" || status.fire === true;
+      function renderCurrentPositionPanel() {
+        return `
+          <section class="panel">
+            <div class="panel-title">현재 위치 선택</div>
+            <p class="panel-sub">웹버전은 비콘 자동감지 대신 현재 위치를 수동으로 선택합니다.</p>
+            <div class="select-row" style="margin-top:12px">
+              <label for="currentZoneSelect">현재 위치</label>
+              <select id="currentZoneSelect" onchange="setCurrentZone(this.value)">
+                ${zoneOrder().map((zone) => `<option value="${zone}" ${state.currentZone === zone ? "selected" : ""}>${zone} 구역</option>`).join("")}
+              </select>
+            </div>
+          </section>
+        `;
+      }
 
-        document.body.classList.toggle("emergency", isEmergency);
+      function renderGuidePanel() {
+        if (!isEmergency()) return "";
 
-        $("statusText").textContent = isEmergency ? "EMERGENCY" : "NORMAL";
-        $("statusText").style.color = isEmergency ? "var(--red)" : "var(--green)";
-        $("sourceText").textContent = `source ${status.source || "-"}`;
-        $("fireZoneText").textContent = cleanZone(status.fire_zone) || "-";
-        $("durationText").textContent = `duration ${status.fire_duration_sec || 0}s`;
-        $("safeZoneText").textContent = cleanZone(status.safe_zone) || "-";
-        $("safeEquipText").textContent = status.safe_zone_equipment || "안전설비 미지정";
-        $("currentZoneText").textContent = state.currentZone || "-";
-        $("orderPill").textContent = zoneOrder().join("-");
+        const route = localRouteForZone(state.currentZone);
+        const mode = route.led_mode || "NORMAL";
+        const direction = route.target_dir || "RIGHT";
+
+        return `
+          <section class="panel guide-card">
+            <div class="guide-title">${guideTitle(mode, state.currentZone)}</div>
+            <div class="guide-led">
+              <div class="guide-led-top">
+                <span style="color:var(--${modeTone(mode) || "muted"})">${modeLabel(mode)}</span>
+                <span>유도등 방향: ${direction === "LEFT" ? "왼쪽" : direction === "RIGHT" ? "오른쪽" : direction}</span>
+              </div>
+              <div class="zone-cell ${modeClass(mode)}" data-mode="${mode}" data-dir="${direction}" style="margin-top:12px">
+                <div class="led">${ledDots()}</div>
+              </div>
+            </div>
+            <p class="guide-message">${guideMessage(mode, direction)}</p>
+          </section>
+        `;
+      }
+
+      function renderTrackingScreen() {
+        const { safeZone } = getSafeMeta();
+
+        return `
+          <div class="screen">
+            <div class="shell stack">
+              <header class="topbar">
+                <div>
+                  <h1 class="app-title">SafeGrid</h1>
+                  <p class="app-sub">${state.userLabel} 모드</p>
+                </div>
+                <div class="top-actions">
+                  ${state.userMode === "admin" ? '<button class="btn" onclick="goAdmin()">관리</button>' : ""}
+                  <button class="btn ghost" onclick="logout()">나가기</button>
+                </div>
+              </header>
+
+              ${renderStatusPanel()}
+
+              <div class="content-grid">
+                <section class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <div class="panel-title">대피구역 안내</div>
+                      <p class="panel-sub">안전설비 기준 안전구역: ${safeZone || "미지정"}</p>
+                    </div>
+                    <span class="pill ${safeZone ? "green" : "orange"}">SAFE ${safeZone || "-"}</span>
+                  </div>
+
+                  <div class="legend-row">
+                    <span class="legend" style="color:var(--red)">● 화재</span>
+                    <span class="legend" style="color:var(--orange)">● 유도</span>
+                    <span class="legend" style="color:var(--green)">● 안전</span>
+                    <span class="legend" style="color:var(--cyan)">● 현위치</span>
+                  </div>
+
+                  ${renderGrid(false)}
+                </section>
+
+                <div class="stack">
+                  ${renderCurrentPositionPanel()}
+                  ${renderGuidePanel()}
+                  <section class="panel">
+                    <div class="panel-title">구역별 서버 안내</div>
+                    <p class="panel-sub">ESP32가 받는 route 응답과 같은 기준입니다.</p>
+                    <div class="stack" style="margin-top:12px">
+                      ${zoneOrder().map((zone) => {
+                        const route = localRouteForZone(zone);
+                        const tone = modeTone(route.led_mode || "NORMAL");
+                        return `
+                          <div class="panel ${zone === state.currentZone ? "selected" : ""}" style="padding:12px">
+                            <div class="panel-head" style="margin-bottom:8px">
+                              <strong>${zone} 구역</strong>
+                              <span class="pill ${tone}">${modeLabel(route.led_mode || "NORMAL")}</span>
+                            </div>
+                            <p class="panel-sub">방향: ${route.target_dir || "NONE"}</p>
+                            <p class="panel-sub">${route.message || "정상 대기 상태입니다."}</p>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  </section>
+                  <div class="log">${state.log}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHomeScreen() {
+        return `
+          <section class="home">
+            <div class="home-card">
+              <div class="brand-mark">SG</div>
+              <h1>SafeGrid</h1>
+              <p>동적 화재 대피 유도 시스템</p>
+              <div class="stack">
+                <button class="btn primary full" onclick="loginGuest()">방문자 모드 시작</button>
+                <button class="btn full" onclick="goLogin()">관리자 로그인</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderLoginScreen() {
+        return `
+          <section class="home">
+            <div class="home-card">
+              <h1 style="font-size:28px">관리자 로그인</h1>
+              <p>관리자 번호를 입력하세요.</p>
+              <div class="stack">
+                <input class="input" id="adminCode" placeholder="admin 또는 0000" />
+                <button class="btn primary full" onclick="loginAdmin()">로그인</button>
+                <button class="btn full" onclick="goHome()">돌아가기</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderAdminScreen() {
+        const { safeZone, safeEquipment } = getSafeMeta();
+        const selected = state.selectedIndex !== null ? state.gridCells[state.selectedIndex] : null;
+
+        return `
+          <div class="screen">
+            <div class="shell stack">
+              <header class="topbar">
+                <div>
+                  <h1 class="app-title">관리자 패널</h1>
+                  <p class="app-sub">설비 이름은 자유롭게 입력하고, 안전설비 여부는 선택값으로 지정합니다.</p>
+                </div>
+                <div class="top-actions">
+                  <button class="btn" onclick="goTracking()">복귀</button>
+                  <button class="btn ghost" onclick="logout()">나가기</button>
+                </div>
+              </header>
+
+              ${renderStatusPanel()}
+
+              <div class="content-grid">
+                <section class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <div class="panel-title">구역 배치</div>
+                      <p class="panel-sub">안전구역 ${safeZone || "미지정"} ${safeEquipment ? `· ${safeEquipment}` : ""}</p>
+                    </div>
+                    <span class="pill ${safeZone ? "green" : "orange"}">SAFE ${safeZone || "-"}</span>
+                  </div>
+                  ${renderGrid(true)}
+                </section>
+
+                <div class="stack">
+                  <section class="panel">
+                    <div class="panel-title">선택 구역 설정</div>
+                    ${
+                      selected
+                        ? `
+                          <div class="stack" style="margin-top:12px">
+                            <input class="input" id="editZone" value="${state.editZone}" placeholder="ZONE_A 또는 A" />
+                            <input class="input" id="editEquipment" value="${state.editEquipment}" placeholder="설비 이름 자유 입력" />
+
+                            <div class="field-label">설비 구분</div>
+                            <div class="type-selector">
+                              <button class="type-option ${state.editType === "NORMAL" ? "selected" : ""}" onclick="setEditType('NORMAL')">일반 설비</button>
+                              <button class="type-option ${state.editType === "SAFE" ? "safe-selected" : ""}" onclick="setEditType('SAFE')">안전 설비</button>
+                            </div>
+
+                            <button class="btn primary full" onclick="applyCellCustom()">구역변경 반영</button>
+                          </div>
+                        `
+                        : '<p class="panel-sub" style="margin-top:10px">수정할 칸을 선택하세요.</p>'
+                    }
+                  </section>
+
+                  ${
+                    selected && cleanZone(selected.zone)
+                      ? `
+                        <section class="panel">
+                          <div class="panel-title">비상 관제</div>
+                          <p class="panel-sub">선택된 ${cleanZone(selected.zone)} 구역 기준으로 제어합니다.</p>
+                          <div class="control-row" style="margin-top:12px">
+                            <button class="btn danger" onclick="triggerAdminFire('${cleanZone(selected.zone)}')">화재 발령</button>
+                            <button class="btn" onclick="resetAll()">전체 해제</button>
+                          </div>
+                        </section>
+                      `
+                      : ""
+                  }
+
+                  <div class="log">${state.log}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        document.body.classList.toggle("emergency", isEmergency());
+
+        if (state.screen === "home") app.innerHTML = renderHomeScreen();
+        else if (state.screen === "login") app.innerHTML = renderLoginScreen();
+        else if (state.screen === "admin") app.innerHTML = renderAdminScreen();
+        else app.innerHTML = renderTrackingScreen();
       }
 
       async function api(path, options) {
@@ -752,7 +1135,7 @@
 
       async function loadLayout() {
         const data = await api(`/api/grid/layout?ts=${Date.now()}`);
-        state.cells = normalizeCells(data.cells || data.layout);
+        state.gridCells = normalizeCells(data.cells || data.layout);
       }
 
       async function loadStatus() {
@@ -774,59 +1157,180 @@
 
       async function refreshAll() {
         try {
-          $("log").textContent = "서버 동기화 중...";
           await loadLayout();
           await loadStatus();
           await loadRoutes();
-          updateStatusView();
-          drawGrid();
-          drawRoutes();
-          $("log").textContent = `마지막 동기화: ${new Date().toLocaleTimeString()}`;
+          state.log = `마지막 동기화: ${new Date().toLocaleTimeString()}`;
         } catch (error) {
-          $("log").textContent = `오류: ${error.message || error}`;
+          state.log = `오류: ${error.message || error}`;
+        }
+
+        render();
+      }
+
+      async function saveLayout(nextCells) {
+        const normalized = normalizeCells(nextCells);
+        const payload = {
+          cells: normalized.map((cell) => ({
+            id: cell.id,
+            row: Number(cell.row),
+            col: Number(cell.col),
+            zone: cleanZone(cell.zone) || null,
+            label: cell.label || "",
+            equipment: cell.equipment || "",
+            equipment_type: normalizeType(cell.equipment_type),
+          })),
+        };
+
+        const data = await api("/api/grid/layout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!data.ok) throw new Error("layout save failed");
+
+        state.gridCells = normalizeCells(data.cells || payload.cells);
+        await refreshAll();
+      }
+
+      function goHome() {
+        state.screen = "home";
+        render();
+      }
+
+      function goLogin() {
+        state.screen = "login";
+        render();
+      }
+
+      function goTracking() {
+        state.screen = "tracking";
+        render();
+      }
+
+      function goAdmin() {
+        state.screen = "admin";
+        render();
+      }
+
+      function loginGuest() {
+        state.userMode = "guest";
+        state.userLabel = "방문자";
+        state.screen = "tracking";
+        render();
+      }
+
+      function loginAdmin() {
+        const code = document.getElementById("adminCode").value.trim().toLowerCase();
+
+        if (code !== "admin" && code !== "0000") {
+          alert("관리자 번호가 올바르지 않습니다.");
+          return;
+        }
+
+        state.userMode = "admin";
+        state.userLabel = "관리자";
+        state.screen = "tracking";
+        render();
+      }
+
+      function logout() {
+        state.userMode = null;
+        state.userLabel = "방문자";
+        state.screen = "home";
+        render();
+      }
+
+      function setCurrentZone(zone) {
+        state.currentZone = cleanZone(zone);
+        render();
+      }
+
+      function selectCell(index) {
+        state.selectedIndex = index;
+        const cell = state.gridCells[index];
+
+        state.editZone = cleanZone(cell.zone) ? `ZONE_${cleanZone(cell.zone)}` : "";
+        state.editEquipment = cell.equipment || "";
+        state.editType = normalizeType(cell.equipment_type);
+
+        render();
+      }
+
+      function setEditType(type) {
+        state.editType = normalizeType(type);
+        state.editZone = document.getElementById("editZone")?.value || state.editZone;
+        state.editEquipment = document.getElementById("editEquipment")?.value || state.editEquipment;
+        render();
+      }
+
+      async function applyCellCustom() {
+        if (state.selectedIndex === null) return;
+
+        const zone = cleanZone(document.getElementById("editZone").value);
+        const equipment = document.getElementById("editEquipment").value.trim();
+        const equipmentType = normalizeType(state.editType);
+
+        const nextCells = state.gridCells.map((cell, index) => {
+          if (equipmentType === "SAFE" && index !== state.selectedIndex) {
+            return { ...cell, equipment_type: "NORMAL" };
+          }
+
+          if (index !== state.selectedIndex) return cell;
+
+          return {
+            ...cell,
+            zone: zone || null,
+            label: zone ? `${zone} 구역` : "",
+            equipment,
+            equipment_type: equipmentType,
+          };
+        });
+
+        try {
+          state.log = "레이아웃 저장 중...";
+          render();
+          await saveLayout(nextCells);
+          state.log = "구역 설정이 저장되었습니다.";
+          render();
+        } catch (error) {
+          state.log = `저장 실패: ${error.message || error}`;
+          render();
         }
       }
 
-      async function triggerFire() {
-        const zone = $("fireZoneSelect").value;
-        $("fireBtn").disabled = true;
-
+      async function triggerAdminFire(zone) {
         try {
+          state.log = `${zone} 구역 화재 발령 중...`;
+          render();
+
           await api("/api/admin/fire", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ zone, fire: true }),
           });
+
           await refreshAll();
         } catch (error) {
-          $("log").textContent = `화재 발령 실패: ${error.message || error}`;
-        } finally {
-          $("fireBtn").disabled = false;
+          state.log = `화재 발령 실패: ${error.message || error}`;
+          render();
         }
       }
 
-      async function resetFire() {
-        $("resetBtn").disabled = true;
-
+      async function resetAll() {
         try {
+          state.log = "전체 해제 중...";
+          render();
+
           await api("/api/fire/reset-all", { method: "POST" });
+
           await refreshAll();
         } catch (error) {
-          $("log").textContent = `전체 해제 실패: ${error.message || error}`;
-        } finally {
-          $("resetBtn").disabled = false;
+          state.log = `전체 해제 실패: ${error.message || error}`;
+          render();
         }
       }
-
-      $("refreshBtn").addEventListener("click", refreshAll);
-      $("fireBtn").addEventListener("click", triggerFire);
-      $("resetBtn").addEventListener("click", resetFire);
-      $("currentZoneSelect").addEventListener("change", (event) => {
-        state.currentZone = event.target.value;
-        updateStatusView();
-        drawGrid();
-        drawRoutes();
-      });
 
       refreshAll();
       setInterval(refreshAll, 2500);
