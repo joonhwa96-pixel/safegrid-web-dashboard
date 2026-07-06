@@ -8,6 +8,7 @@
     :root {
       --page: #07111f;
       --page-emergency: #1b0c0c;
+      --page-blackout: #1a150a;
       --panel: #0d1b2f;
       --panel-2: #10233d;
       --card: #0f2138;
@@ -47,6 +48,10 @@
 
     body.emergency {
       background: var(--page-emergency);
+    }
+
+    body.blackout {
+      background: var(--page-blackout);
     }
 
     button,
@@ -311,6 +316,11 @@
       background: rgba(16, 185, 129, 0.22);
     }
 
+    .zone-cell.blackout {
+      border-color: var(--orange);
+      background: rgba(249, 115, 22, 0.08);
+    }
+
     .cell-top {
       display: flex;
       align-items: center;
@@ -343,6 +353,20 @@
     .badge.safe { color: var(--green); }
     .badge.mute { color: var(--orange); }
     .badge.fire { color: var(--red); }
+    .badge.ess { color: var(--orange); }
+
+    .blackout-banner {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #ca8a04;
+      background: var(--orange);
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(249, 115, 22, 0.18);
+    }
 
     .equipment {
       margin-top: 4px;
@@ -686,6 +710,7 @@
             <span id="fireZoneText">화재구역 -</span>
             <span id="safeZoneText">안전구역 -</span>
             <span id="speakerText">스피커 -</span>
+            <span id="powerText">전원 -</span>
             <span id="updatedText">업데이트 -</span>
           </div>
         </div>
@@ -697,6 +722,10 @@
           </div>
           <div class="pill-row" id="pillRow"></div>
         </div>
+      </section>
+
+      <section id="blackoutBanner" class="blackout-banner hidden">
+        정전 감지: 비상 유도등 ESS 구동 상태입니다.
       </section>
 
       <section class="main-grid">
@@ -900,12 +929,38 @@
       return "";
     };
 
+    const isAnyPowerCut = () => {
+      const status = state.status || {};
+      if (status.is_power_cut === true) return true;
+      const cuts = status.zone_power_cuts || {};
+      return Object.values(cuts).some(Boolean);
+    };
+
+    const getZonePowerCut = (zone) => {
+      const clean = cleanZoneId(zone);
+      if (!clean) return false;
+      const cuts = state.status?.zone_power_cuts || {};
+      if (cuts[clean] === true) return true;
+      const route = state.routes?.[clean] || {};
+      return route.is_power_cut === true;
+    };
+
     const getModeColor = (mode) => {
       const base = stripMuteSuffix(mode);
       if (base === "FIRE_EXIT_DIR" || base === "BOTH_DIR") return "var(--red)";
       if (base === "EVAC_ROUTE") return "var(--orange)";
       if (base === "GREEN_BLINK") return "var(--green)";
       return "var(--muted)";
+    };
+
+    const getModeText = (mode, powerCut = false) => {
+      if (stripMuteSuffix(mode) === "NORMAL" && powerCut) return "정전(ESS 가동)";
+      return getModeLabel(mode);
+    };
+
+    const getModeColorWithPower = (mode, powerCut = false) => {
+      if (stripMuteSuffix(mode) === "NORMAL" && powerCut) return "var(--orange)";
+      return getModeColor(mode);
     };
 
     const toast = (message) => {
@@ -1108,6 +1163,17 @@
       }).join("");
     };
 
+    const makeLedDotsForZone = (mode, direction = "RIGHT", count = 9, powerCut = false) => {
+      const base = stripMuteSuffix(mode);
+      if (base !== "NORMAL" || !powerCut) {
+        return makeLedDots(mode, direction, count);
+      }
+      return Array.from({ length: count }, (_, index) => {
+        const delay = `${index * 0.06}s`;
+        return `<span class="led-dot" style="background:var(--orange); animation: ledPulse 0.9s ${delay} infinite alternate;"></span>`;
+      }).join("");
+    };
+
     const guideMessage = () => {
       const route = state.currentRoute || {};
       const mode = stripMuteSuffix(route.led_mode || "NORMAL");
@@ -1135,7 +1201,9 @@
         const selected = state.selectedCellId === cell.id;
         const current = zone && zone === state.currentZone;
         const safeType = normalizeEquipmentType(cell.equipment_type) === "SAFE";
-        const cellClass = ["zone-cell", state.isAdmin ? "clickable" : "", selected && state.isAdmin ? "selected" : "", getModeClass(mode)]
+        const powerCut = getZonePowerCut(zone);
+        const modeClass = getModeClass(mode);
+        const cellClass = ["zone-cell", state.isAdmin ? "clickable" : "", selected && state.isAdmin ? "selected" : "", modeClass || (powerCut && zone ? "blackout" : "")]
           .filter(Boolean)
           .join(" ");
 
@@ -1145,6 +1213,7 @@
               <div class="cell-top">
                 <div class="zone-name">${zone || "-"}</div>
                 <div class="badges">
+                  ${powerCut && zone ? `<span class="badge ess">ESS</span>` : ""}
                   ${isMutedMode(mode) ? `<span class="badge mute">MUTE</span>` : ""}
                   ${safeType ? `<span class="badge safe">SAFE</span>` : ""}
                   ${current ? `<span class="badge" style="color: var(--cyan);">NOW</span>` : ""}
@@ -1154,8 +1223,8 @@
             </div>
             ${zone ? `
               <div>
-                <div class="led-strip">${makeLedDots(mode, route?.target_dir || "RIGHT", 7)}</div>
-                <div class="mode-text" style="color:${getModeColor(mode)};">${getModeLabel(mode)}</div>
+                <div class="led-strip">${makeLedDotsForZone(mode, route?.target_dir || "RIGHT", 7, powerCut)}</div>
+                <div class="mode-text" style="color:${getModeColorWithPower(mode, powerCut)};">${getModeText(mode, powerCut)}</div>
               </div>
             ` : `<div class="mode-text">배치 가능</div>`}
           </div>
@@ -1170,22 +1239,27 @@
     const renderStatus = () => {
       const status = state.status || {};
       const emergency = Boolean(status.fire || status.status === "EMERGENCY");
+      const powerCut = isAnyPowerCut();
       document.body.classList.toggle("emergency", emergency);
-      $("statusValue").textContent = emergency ? "EMERGENCY" : "NORMAL";
-      $("statusValue").style.color = emergency ? "var(--red)" : "var(--green)";
+      document.body.classList.toggle("blackout", !emergency && powerCut);
+      $("blackoutBanner").classList.toggle("hidden", !powerCut);
+      $("statusValue").textContent = emergency ? "EMERGENCY" : powerCut ? "BLACKOUT" : "NORMAL";
+      $("statusValue").style.color = emergency ? "var(--red)" : powerCut ? "var(--orange)" : "var(--green)";
       $("fireZoneText").textContent = `화재구역 ${status.fire_zone || "-"}`;
       $("safeZoneText").textContent = `안전구역 ${cleanZoneId(status.safe_zone) || "-"}`;
       $("speakerText").textContent = `스피커 ${status.speaker_enabled === false ? "MUTE" : "ON"}`;
+      $("powerText").textContent = `전원 ${powerCut ? "ESS 구동" : "상용 정상"}`;
       $("updatedText").textContent = status.updated_at ? `업데이트 ${new Date(status.updated_at * 1000).toLocaleTimeString()}` : "업데이트 -";
 
       $("pillRow").innerHTML = `
-        <span class="pill ${emergency ? "red" : "green"}">${emergency ? "EMERGENCY" : "NORMAL"}</span>
+        <span class="pill ${emergency ? "red" : powerCut ? "orange" : "green"}">${emergency ? "EMERGENCY" : powerCut ? "BLACKOUT" : "NORMAL"}</span>
         <span class="pill ${status.speaker_enabled === false ? "orange" : "green"}">SPEAKER ${status.speaker_enabled === false ? "MUTE" : "ON"}</span>
+        <span class="pill ${powerCut ? "orange" : "green"}">POWER ${powerCut ? "ESS" : "NORMAL"}</span>
         <span class="pill ${status.safe_zone ? "green" : "orange"}">SAFE ${cleanZoneId(status.safe_zone) || "-"}</span>
       `;
 
-      $("adminStatusPill").textContent = emergency ? "EMERGENCY" : "NORMAL";
-      $("adminStatusPill").className = `pill ${emergency ? "red" : "green"}`;
+      $("adminStatusPill").textContent = emergency ? "EMERGENCY" : powerCut ? "BLACKOUT" : "NORMAL";
+      $("adminStatusPill").className = `pill ${emergency ? "red" : powerCut ? "orange" : "green"}`;
       $("adminSpeakerPill").textContent = status.speaker_enabled === false ? "SPEAKER MUTE" : "SPEAKER ON";
       $("adminSpeakerPill").className = `pill ${status.speaker_enabled === false ? "orange" : "green"}`;
     };
@@ -1202,7 +1276,7 @@
       $("guideMode").textContent = getModeLabel(mode);
       $("guideMode").style.color = getModeColor(mode);
       $("guideZone").textContent = `현재 선택 ${state.currentZone} 구역`;
-      $("guideLed").innerHTML = makeLedDots(mode, route.target_dir || "RIGHT", 13);
+      $("guideLed").innerHTML = makeLedDotsForZone(mode, route.target_dir || "RIGHT", 13, getZonePowerCut(state.currentZone));
       $("guideMessage").textContent = guideMessage();
       $("guideMutePill").classList.toggle("hidden", !isMutedMode(mode));
     };
