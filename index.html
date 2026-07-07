@@ -796,6 +796,22 @@
       return cells;
     };
 
+    const inferGridSizeFromCells = (cells, fallbackRows = state.gridRows, fallbackCols = state.gridCols) => {
+      const list = Array.isArray(cells) ? cells : [];
+      const maxRow = list.reduce((max, cell) => {
+        const row = Number(cell?.row);
+        return Number.isFinite(row) ? Math.max(max, Math.floor(row)) : max;
+      }, -1);
+      const maxCol = list.reduce((max, cell) => {
+        const col = Number(cell?.col);
+        return Number.isFinite(col) ? Math.max(max, Math.floor(col)) : max;
+      }, -1);
+      return {
+        rows: clampGridSize(Math.max(Number(fallbackRows) || 0, maxRow + 1), DEFAULT_GRID_ROWS),
+        cols: clampGridSize(Math.max(Number(fallbackCols) || 0, maxCol + 1), DEFAULT_GRID_COLS),
+      };
+    };
+
     const normalizeCells = (cells, rows = state.gridRows, cols = state.gridCols) => {
       const source = Array.isArray(cells) && cells.length > 0 ? cells : DEFAULT_GRID_CELLS;
       const safeRows = clampGridSize(rows, DEFAULT_GRID_ROWS);
@@ -957,18 +973,23 @@
     };
 
     const postGridLayout = async (cells = state.gridCells) => {
-      const payloadCells = normalizeCells(cells, state.gridRows, state.gridCols);
+      const inferred = inferGridSizeFromCells(cells, state.gridRows, state.gridCols);
+      const requestRows = inferred.rows;
+      const requestCols = inferred.cols;
+      state.gridRows = requestRows;
+      state.gridCols = requestCols;
+      const payloadCells = normalizeCells(cells, requestRows, requestCols);
       const json = await apiFetch("/api/grid/layout", {
         method: "POST",
         body: JSON.stringify({
           cells: payloadCells,
-          grid_rows: state.gridRows,
-          grid_cols: state.gridCols,
+          grid_rows: requestRows,
+          grid_cols: requestCols,
         }),
       });
       if (!json?.ok) throw new Error("layout_save_failed");
-      const rows = clampGridSize(json.grid_rows, state.gridRows);
-      const cols = clampGridSize(json.grid_cols, state.gridCols);
+      const rows = clampGridSize(Math.max(Number(json.grid_rows) || 0, requestRows), requestRows);
+      const cols = clampGridSize(Math.max(Number(json.grid_cols) || 0, requestCols), requestCols);
       state.gridRows = rows;
       state.gridCols = cols;
       state.gridCells = normalizeCells(json.cells || json.layout || payloadCells, rows, cols);
