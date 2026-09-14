@@ -828,6 +828,19 @@
               <button class="btn green" id="speakerOnBtn">전체 스피커 켜기</button>
             </div>
           </div>
+
+          <div class="field" style="border-top: 1px solid var(--line-soft); padding-top: 14px;">
+            <label>ESS 상태 시연</label>
+            <p class="panel-sub" style="margin: 0 0 10px;">실제 서버 상태를 변경하지 않고 웹 화면에만 ESS 구동 상태를 표시합니다.</p>
+            <div class="control-row">
+              <button class="btn" id="essDemoOffBtn">ESS 표시 끄기</button>
+              <button class="btn orange" id="essDemoCurrentBtn">현재 구역</button>
+              <button class="btn orange" id="essDemoAllBtn">전체 구역</button>
+            </div>
+            <div class="pill-row" style="margin-top: 10px;">
+              <span id="essDemoPill" class="pill green">ESS DEMO OFF</span>
+            </div>
+          </div>
         </aside>
       </section>
     </section>
@@ -862,6 +875,7 @@
       selectedCellId: "cell-0-0",
       editEquipmentType: "NORMAL",
       virtualFireSpeakerEnabled: true,
+      demoEssMode: localStorage.getItem("safegrid-demo-ess-mode") || "OFF",
       busy: false,
     };
 
@@ -937,7 +951,11 @@
       return value === true || value === 1 || text === "1" || text === "TRUE" || text === "ESS" || text === "BLACKOUT" || text === "POWER_CUT" || text === "OUTAGE";
     };
 
+    const isDemoEssActive = () => state.demoEssMode === "ALL" || state.demoEssMode === "CURRENT";
+
     const isAnyPowerCut = () => {
+      if (isDemoEssActive()) return true;
+
       const status = state.status || {};
       if (
         isPowerCutValue(status.is_power_cut) ||
@@ -956,6 +974,9 @@
     const getZonePowerCut = (zone) => {
       const clean = cleanZoneId(zone);
       if (!clean) return false;
+      if (state.demoEssMode === "ALL") return true;
+      if (state.demoEssMode === "CURRENT" && clean === cleanZoneId(state.currentZone)) return true;
+
       const status = state.status || {};
       const cuts = status.zone_power_cuts || status.power_cuts || status.zone_power_status || {};
       if (
@@ -1153,6 +1174,13 @@
       }
     };
 
+    const setDemoEssMode = (mode) => {
+      state.demoEssMode = mode;
+      localStorage.setItem("safegrid-demo-ess-mode", mode);
+      toast(mode === "OFF" ? "웹 ESS 시연 표시를 해제했습니다." : mode === "CURRENT" ? "현재 선택 구역에 ESS 상태를 표시합니다." : "전체 구역에 ESS 상태를 표시합니다.");
+      render();
+    };
+
     const selectCell = (id) => {
       if (!state.isAdmin) return;
       state.selectedCellId = id;
@@ -1188,6 +1216,10 @@
               : "#475569";
 
       return Array.from({ length: count }, (_, index) => {
+        if (base === "GREEN_BLINK") {
+          return `<span class="led-dot" style="background:${color}; opacity:1;"></span>`;
+        }
+
         let delay = `${index * 0.08}s`;
         if (direction === "LEFT") delay = `${(count - index) * 0.08}s`;
         if (base === "BOTH_DIR") delay = `${Math.abs(index - Math.floor(count / 2)) * 0.08}s`;
@@ -1277,19 +1309,22 @@
       const powerCut = isAnyPowerCut();
       document.body.classList.toggle("emergency", emergency);
       document.body.classList.toggle("blackout", !emergency && powerCut);
+      $("blackoutBanner").textContent = isDemoEssActive()
+        ? "ESS 시연 표시: 웹 화면에서만 비상전원 구동 상태를 표시 중입니다."
+        : "정전 감지: 비상 유도등 ESS 구동 상태입니다.";
       $("blackoutBanner").classList.toggle("hidden", !powerCut);
       $("statusValue").textContent = emergency ? "EMERGENCY" : powerCut ? "BLACKOUT" : "NORMAL";
       $("statusValue").style.color = emergency ? "var(--red)" : powerCut ? "var(--orange)" : "var(--green)";
       $("fireZoneText").textContent = `화재구역 ${status.fire_zone || "-"}`;
       $("safeZoneText").textContent = `안전구역 ${cleanZoneId(status.safe_zone) || "-"}`;
       $("speakerText").textContent = `스피커 ${status.speaker_enabled === false ? "MUTE" : "ON"}`;
-      $("powerText").textContent = `전원 ${powerCut ? "ESS 구동" : "상용 정상"}`;
+      $("powerText").textContent = `전원 ${powerCut ? (isDemoEssActive() ? "ESS 시연" : "ESS 구동") : "상용 정상"}`;
       $("updatedText").textContent = status.updated_at ? `업데이트 ${new Date(status.updated_at * 1000).toLocaleTimeString()}` : "업데이트 -";
 
       $("pillRow").innerHTML = `
         <span class="pill ${emergency ? "red" : powerCut ? "orange" : "green"}">${emergency ? "EMERGENCY" : powerCut ? "BLACKOUT" : "NORMAL"}</span>
         <span class="pill ${status.speaker_enabled === false ? "orange" : "green"}">SPEAKER ${status.speaker_enabled === false ? "MUTE" : "ON"}</span>
-        <span class="pill ${powerCut ? "orange" : "green"}">POWER ${powerCut ? "ESS" : "NORMAL"}</span>
+        <span class="pill ${powerCut ? "orange" : "green"}">POWER ${powerCut ? (isDemoEssActive() ? "ESS DEMO" : "ESS") : "NORMAL"}</span>
         <span class="pill ${status.safe_zone ? "green" : "orange"}">SAFE ${cleanZoneId(status.safe_zone) || "-"}</span>
       `;
 
@@ -1336,6 +1371,12 @@
       $("virtualSpeakerSub").textContent = state.virtualFireSpeakerEnabled
         ? "LED와 스피커가 함께 동작합니다."
         : "LED만 동작하고 스피커는 무음 처리됩니다.";
+
+      $("essDemoOffBtn").className = `btn ${state.demoEssMode === "OFF" ? "green" : ""}`.trim();
+      $("essDemoCurrentBtn").className = `btn ${state.demoEssMode === "CURRENT" ? "orange" : ""}`.trim();
+      $("essDemoAllBtn").className = `btn ${state.demoEssMode === "ALL" ? "orange" : ""}`.trim();
+      $("essDemoPill").textContent = state.demoEssMode === "OFF" ? "ESS DEMO OFF" : state.demoEssMode === "CURRENT" ? `ESS DEMO ${state.currentZone}` : "ESS DEMO ALL";
+      $("essDemoPill").className = `pill ${state.demoEssMode === "OFF" ? "green" : "orange"}`;
     };
 
     const render = () => {
@@ -1417,6 +1458,9 @@
     $("adminResetBtn").addEventListener("click", resetAll);
     $("speakerOffBtn").addEventListener("click", () => setGlobalSpeaker(false));
     $("speakerOnBtn").addEventListener("click", () => setGlobalSpeaker(true));
+    $("essDemoOffBtn").addEventListener("click", () => setDemoEssMode("OFF"));
+    $("essDemoCurrentBtn").addEventListener("click", () => setDemoEssMode("CURRENT"));
+    $("essDemoAllBtn").addEventListener("click", () => setDemoEssMode("ALL"));
 
     const style = document.createElement("style");
     style.textContent = `
