@@ -757,7 +757,10 @@
                 <h2 id="guideTitle" class="panel-title">대피 안내</h2>
                 <p id="guideSub" class="panel-sub">유도등의 방향을 따라 대피하세요.</p>
               </div>
-              <span id="guideMutePill" class="pill orange hidden">MUTE</span>
+              <div class="pill-row" style="justify-content:flex-end;">
+                <span id="guidePowerPill" class="pill orange hidden">ESS</span>
+                <span id="guideMutePill" class="pill orange hidden">MUTE</span>
+              </div>
             </div>
             <div class="guide-card">
               <div class="guide-top">
@@ -929,20 +932,49 @@
       return "";
     };
 
+    const isPowerCutValue = (value) => {
+      const text = String(value ?? "").trim().toUpperCase();
+      return value === true || value === 1 || text === "1" || text === "TRUE" || text === "ESS" || text === "BLACKOUT" || text === "POWER_CUT" || text === "OUTAGE";
+    };
+
     const isAnyPowerCut = () => {
       const status = state.status || {};
-      if (status.is_power_cut === true) return true;
-      const cuts = status.zone_power_cuts || {};
+      if (
+        isPowerCutValue(status.is_power_cut) ||
+        isPowerCutValue(status.blackout) ||
+        isPowerCutValue(status.power_cut) ||
+        isPowerCutValue(status.power_status) ||
+        isPowerCutValue(status.power_mode) ||
+        isPowerCutValue(status.power_source) ||
+        isPowerCutValue(status.ess_active)
+      ) return true;
+
+      const cuts = status.zone_power_cuts || status.power_cuts || status.zone_power_status || {};
       return Object.values(cuts).some(Boolean);
     };
 
     const getZonePowerCut = (zone) => {
       const clean = cleanZoneId(zone);
       if (!clean) return false;
-      const cuts = state.status?.zone_power_cuts || {};
-      if (cuts[clean] === true) return true;
+      const status = state.status || {};
+      const cuts = status.zone_power_cuts || status.power_cuts || status.zone_power_status || {};
+      if (
+        isPowerCutValue(cuts[clean]) ||
+        isPowerCutValue(cuts[`ZONE_${clean}`]) ||
+        isPowerCutValue(cuts[clean.toLowerCase()]) ||
+        isPowerCutValue(cuts[`zone_${clean.toLowerCase()}`])
+      ) return true;
+
       const route = state.routes?.[clean] || {};
-      return route.is_power_cut === true;
+      return (
+        isPowerCutValue(route.is_power_cut) ||
+        isPowerCutValue(route.blackout) ||
+        isPowerCutValue(route.power_cut) ||
+        isPowerCutValue(route.power_status) ||
+        isPowerCutValue(route.power_mode) ||
+        isPowerCutValue(route.power_source) ||
+        isPowerCutValue(route.ess_active)
+      );
     };
 
     const getModeColor = (mode) => {
@@ -1182,14 +1214,17 @@
       const safeName = state.status?.safe_zone_equipment || (safeZone ? `${safeZone} 안전구역` : "지정된 안전구역");
       const dir = route.target_dir === "LEFT" ? "왼쪽" : "오른쪽";
       const muteText = muted ? " 스피커는 관리자 설정에 따라 무음 처리되었습니다." : "";
+      const powerText = getZonePowerCut(state.currentZone) || isAnyPowerCut()
+        ? " 현재 유도등은 ESS 비상전원 상태를 기준으로 표시됩니다."
+        : "";
 
-      if (!state.status?.fire) return "현재 화재 경보가 없습니다.";
-      if (!safeZone) return "안전설비가 지정되지 않았습니다. 관리자 설정에서 안전설비를 선택하세요.";
-      if (mode === "GREEN_BLINK") return `${safeName}에 도착했습니다. 초록색 유도등 구역에서 대기하세요.${muteText}`;
-      if (mode === "FIRE_EXIT_DIR") return `현재 선택 위치가 화재 발생 구역입니다. 빨간 유도등이 ${dir}으로 흐르는 방향을 따라 즉시 대피하세요.${muteText}`;
-      if (mode === "BOTH_DIR") return `현재 선택 위치가 위험 중심 구역입니다. 양방향 경고 유도등을 확인하고 가까운 안전 방향으로 대피하세요.${muteText}`;
-      if (mode === "EVAC_ROUTE") return `주황색 유도등이 ${dir} 방향으로 안내 중입니다. 유도등의 방향을 따라 ${safeName}으로 이동하세요.${muteText}`;
-      return `현장 유도등의 안내를 따라 이동하세요.${muteText}`;
+      if (!state.status?.fire) return `현재 화재 경보가 없습니다.${powerText}`;
+      if (!safeZone) return `안전설비가 지정되지 않았습니다. 관리자 설정에서 안전설비를 선택하세요.${powerText}`;
+      if (mode === "GREEN_BLINK") return `${safeName}에 도착했습니다. 초록색 유도등 구역에서 대기하세요.${muteText}${powerText}`;
+      if (mode === "FIRE_EXIT_DIR") return `현재 선택 위치가 화재 발생 구역입니다. 빨간 유도등이 ${dir}으로 흐르는 방향을 따라 즉시 대피하세요.${muteText}${powerText}`;
+      if (mode === "BOTH_DIR") return `현재 선택 위치가 위험 중심 구역입니다. 양방향 경고 유도등을 확인하고 가까운 안전 방향으로 대피하세요.${muteText}${powerText}`;
+      if (mode === "EVAC_ROUTE") return `주황색 유도등이 ${dir} 방향으로 안내 중입니다. 유도등의 방향을 따라 ${safeName}으로 이동하세요.${muteText}${powerText}`;
+      return `현장 유도등의 안내를 따라 이동하세요.${muteText}${powerText}`;
     };
 
     const renderGrid = () => {
@@ -1271,13 +1306,15 @@
 
       const route = state.currentRoute || state.routes[state.currentZone] || {};
       const mode = route.led_mode || "NORMAL";
+      const powerCut = getZonePowerCut(state.currentZone) || isAnyPowerCut();
       $("guideTitle").textContent = getModeLabel(mode);
-      $("guideSub").textContent = "실제 유도등의 방향을 따라 대피하세요.";
+      $("guideSub").textContent = powerCut ? "ESS 전원 상태에서도 실제 유도등의 방향을 따라 대피하세요." : "실제 유도등의 방향을 따라 대피하세요.";
       $("guideMode").textContent = getModeLabel(mode);
-      $("guideMode").style.color = getModeColor(mode);
+      $("guideMode").style.color = getModeColorWithPower(mode, powerCut);
       $("guideZone").textContent = `현재 선택 ${state.currentZone} 구역`;
-      $("guideLed").innerHTML = makeLedDotsForZone(mode, route.target_dir || "RIGHT", 13, getZonePowerCut(state.currentZone));
+      $("guideLed").innerHTML = makeLedDotsForZone(mode, route.target_dir || "RIGHT", 13, powerCut);
       $("guideMessage").textContent = guideMessage();
+      $("guidePowerPill").classList.toggle("hidden", !powerCut);
       $("guideMutePill").classList.toggle("hidden", !isMutedMode(mode));
     };
 
